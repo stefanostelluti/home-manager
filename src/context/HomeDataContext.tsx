@@ -34,11 +34,22 @@ import type {
 } from '../types/models';
 
 const SETTINGS_STORAGE_KEY = 'domus_connection_settings_v3';
+const AUTH_SESSION_STORAGE_KEY = 'domus_auth_session_v1';
+const REMEMBERED_USER_KEY = 'domus_remembered_user_v1';
+const CACHED_DATASET_KEY = 'domus_cached_dataset_v1';
 
 const DEFAULT_CLIENT_ID =
   '645824898046-n3pek9j8itm29fmjjnm25dlj1b63td05.apps.googleusercontent.com';
 const DEFAULT_SPREADSHEET_ID = '1TIu4gXTXtllDF5fG00DlC6zEAbNiNtAzXjSHifOUb-0';
 const DEFAULT_ALLOWED_EMAILS = ['stefanostelluti1@gmail.com', 'alice.caputo.ac@gmail.com'];
+
+/** Margine di sicurezza (90s) prima della scadenza reale del token Google */
+const TOKEN_EXPIRY_BUFFER_MS = 90_000;
+
+export interface RememberedUser {
+  email: string;
+  name: string;
+}
 
 export interface ToastMessage {
   id: string;
@@ -48,6 +59,8 @@ export interface ToastMessage {
 
 interface HomeDataContextValue {
   user: AuthUser | null;
+  rememberedUser: RememberedUser | null;
+  restoringSession: boolean;
   settings: ConnectionSettings;
   dataset: HomeDataset;
   syncStatus: SyncStatus;
@@ -55,7 +68,8 @@ interface HomeDataContextValue {
   dismissToast: (id: string) => void;
   pushToast: (type: ToastMessage['type'], message: string) => void;
   updateConnectionSettings: (next: ConnectionSettings) => void;
-  loginWithGoogle: () => Promise<void>;
+  loginWithGoogle: (useHint?: boolean) => Promise<void>;
+  forgetRememberedUser: () => void;
   logout: () => void;
   syncFromSheets: () => Promise<void>;
   initializeSheets: () => Promise<{
@@ -111,6 +125,47 @@ function loadInitialSettings(): ConnectionSettings {
   }
 }
 
+function loadValidStoredUser(allowedEmails: string[]): AuthUser | null {
+  try {
+    const raw = localStorage.getItem(AUTH_SESSION_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as AuthUser;
+    if (!parsed?.accessToken || !parsed?.email || !parsed?.expiresAt) return null;
+    const normalized = allowedEmails.map((e) => e.trim().toLowerCase());
+    if (!normalized.includes(parsed.email.trim().toLowerCase())) return null;
+    if (Date.now() >= parsed.expiresAt - TOKEN_EXPIRY_BUFFER_MS) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function loadRememberedUser(): RememberedUser | null {
+  try {
+    const raw = localStorage.getItem(REMEMBERED_USER_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as RememberedUser;
+    if (parsed?.email) return parsed;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function loadCachedDataset(): HomeDataset | null {
+  try {
+    const raw = localStorage.getItem(CACHED_DATASET_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as HomeDataset;
+    if (parsed?.config && Array.isArray(parsed.zones)) return parsed;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 const EMPTY_DATASET: HomeDataset = {
   config: DEFAULT_CONFIG,
   zones: [],
@@ -124,8 +179,15 @@ const EMPTY_DATASET: HomeDataset = {
 
 export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [settings, setSettings] = useState<ConnectionSettings>(loadInitialSettings);
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [dataset, setDataset] = useState<HomeDataset>(EMPTY_DATASET);
+  const [user, setUser] = useState<AuthUser | null>(() =>
+    loadValidStoredUser(loadInitialSettings().allowedEmails)
+  );
+  const [rememberedUser, setRememberedUser] = useState<RememberedUser | null>(loadRememberedUser);
+  const [restoringSession, setRestoringSession] = useState<boolean>(false);
+  const [dataset, setDataset] = useState<HomeDataset>(() => {
+    const validUser = loadValidStoredUser(loadInitialSettings().allowedEmails);
+    return validUser ? loadCachedDataset() || EMPTY_DATASET : EMPTY_DATASET;
+  });
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>({
     state: 'idle',
@@ -146,6 +208,34 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }, 4500);
   }, []);
 
+  const persistSession = useCallback((authUser: AuthUser) => {
+    try {
+      localStorage.setItem(AUTH_SESSION_STORAGE_KEY, JSON.stringify(authUser));
+      const rem: RememberedUser = { email: authUser.email, name: authUser.name };
+      localStorage.setItem(REMEMBERED_USER_KEY, JSON.stringify(rem));
+      setRememberedUser(rem);
+    } catch {
+      // ignora errori di quota storage
+    }
+  }, []);
+
+  const persistDatasetCache = useCallback((data: HomeDataset) => {
+    try {
+      localStorage.setItem(CACHED_DATASET_KEY, JSON.stringify(data));
+    } catch {
+      // ignora
+    }
+  }, []);
+
+  const clearExpiredToken = useCallback(() => {
+    try {
+      localStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
+    } catch {
+      // ignora
+    }
+    setUser(null);
+  }, []);
+
   const updateConnectionSettings = useCallback((next: ConnectionSettings) => {
     setSettings(next);
     try {
@@ -154,6 +244,31 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       // ignora
     }
   }, []);
+
+  /**
+   * Restituisce un accessToken valido: se quello attuale è vicino alla scadenza,
+   * prova a rinnovarlo silenziosamente prima di chiamare Google Sheets.
+   */
+  const ensureFreshToken = useCallback(async (): Promise<string> => {
+    if (!user) throw new Error('Sessione scaduta. Accedi nuovamente con Google.');
+    if (Date.now() < user.expiresAt - TOKEN_EXPIRY_BUFFER_MS) {
+      return user.accessToken;
+    }
+
+    try {
+      const refreshed = await signInWithGoogle(settings.clientId, settings.allowedEmails, {
+        prompt: '',
+        hint: user.email,
+        timeoutMs: 8000,
+      });
+      setUser(refreshed);
+      persistSession(refreshed);
+      return refreshed.accessToken;
+    } catch {
+      clearExpiredToken();
+      throw new Error('Sessione Google scaduta (1 ora). Tocca "Continua con Google" per rientrare.');
+    }
+  }, [user, settings.clientId, settings.allowedEmails, persistSession, clearExpiredToken]);
 
   const syncFromSheets = useCallback(async () => {
     if (!user) return;
@@ -177,8 +292,10 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }));
 
     try {
-      const fresh = await fetchAllDataFromSheets(user.accessToken, settings.spreadsheetId.trim());
+      const token = await ensureFreshToken();
+      const fresh = await fetchAllDataFromSheets(token, settings.spreadsheetId.trim());
       setDataset(fresh);
+      persistDatasetCache(fresh);
       setSyncStatus({
         state: 'synced',
         lastSyncedAt: new Date().toISOString(),
@@ -189,6 +306,9 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     } catch (err) {
       const msg =
         err instanceof Error ? err.message : 'Errore nel recupero dei dati da Google Sheets.';
+      if (msg.includes('401') || msg.toLowerCase().includes('authentication')) {
+        clearExpiredToken();
+      }
       setSyncStatus((prev) => ({
         ...prev,
         state: 'error',
@@ -197,7 +317,44 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }));
       pushToast('error', msg);
     }
-  }, [user, settings.spreadsheetId, syncStatus.lastSyncedAt, pushToast]);
+  }, [
+    user,
+    settings.spreadsheetId,
+    syncStatus.lastSyncedAt,
+    ensureFreshToken,
+    persistDatasetCache,
+    clearExpiredToken,
+    pushToast,
+  ]);
+
+  // Se al caricamento il token salvato è scaduto ma conosciamo l'utente, proviamo un rinnovo silenzioso (senza bloccare l'UI)
+  useEffect(() => {
+    if (user || !rememberedUser || !settings.clientId) return;
+    let cancelled = false;
+    setRestoringSession(true);
+
+    void signInWithGoogle(settings.clientId, settings.allowedEmails, {
+      prompt: 'none',
+      hint: rememberedUser.email,
+      timeoutMs: 3500,
+    })
+      .then((refreshed) => {
+        if (cancelled) return;
+        setUser(refreshed);
+        persistSession(refreshed);
+      })
+      .catch(() => {
+        // Silenzioso: se il browser/iOS richiede un tap esplicito, l'utente vedrà il pulsante 1-tap
+      })
+      .finally(() => {
+        if (!cancelled) setRestoringSession(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Al caricamento: fetch iniziale automatico una volta autenticato
   useEffect(() => {
@@ -206,17 +363,44 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       void syncFromSheets();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
+  }, [user?.email, user?.accessToken]);
 
-  const loginWithGoogle = useCallback(async () => {
-    const authUser = await signInWithGoogle(settings.clientId, settings.allowedEmails);
-    setUser(authUser);
-    pushToast('success', `Accesso effettuato come ${authUser.name}`);
-  }, [settings.clientId, settings.allowedEmails, pushToast]);
+  const loginWithGoogle = useCallback(
+    async (useHint = false) => {
+      const hintEmail = useHint ? rememberedUser?.email : undefined;
+      const authUser = await signInWithGoogle(settings.clientId, settings.allowedEmails, {
+        prompt: useHint && hintEmail ? '' : 'select_account',
+        hint: hintEmail,
+      });
+      setUser(authUser);
+      persistSession(authUser);
+      pushToast('success', `Accesso effettuato come ${authUser.name}`);
+    },
+    [settings.clientId, settings.allowedEmails, rememberedUser?.email, persistSession, pushToast]
+  );
+
+  const forgetRememberedUser = useCallback(() => {
+    try {
+      localStorage.removeItem(REMEMBERED_USER_KEY);
+      localStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
+      localStorage.removeItem(CACHED_DATASET_KEY);
+    } catch {
+      // ignora
+    }
+    setRememberedUser(null);
+  }, []);
 
   const logout = useCallback(() => {
     signOutGoogle(user);
+    try {
+      localStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
+      localStorage.removeItem(REMEMBERED_USER_KEY);
+      localStorage.removeItem(CACHED_DATASET_KEY);
+    } catch {
+      // ignora
+    }
     setUser(null);
+    setRememberedUser(null);
     setDataset(EMPTY_DATASET);
     setSyncStatus({
       state: 'idle',
@@ -242,16 +426,9 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }));
 
     try {
-      const result = await initializeSpreadsheetSchema(
-        user.accessToken,
-        settings.spreadsheetId.trim()
-      );
-      await saveConfigToSheet(
-        user.accessToken,
-        settings.spreadsheetId.trim(),
-        dataset.config,
-        user.email
-      );
+      const token = await ensureFreshToken();
+      const result = await initializeSpreadsheetSchema(token, settings.spreadsheetId.trim());
+      await saveConfigToSheet(token, settings.spreadsheetId.trim(), dataset.config, user.email);
       setSyncStatus({
         state: 'synced',
         lastSyncedAt: new Date().toISOString(),
@@ -274,7 +451,7 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       pushToast('error', msg);
       throw err;
     }
-  }, [user, settings.spreadsheetId, dataset.config, pushToast]);
+  }, [user, settings.spreadsheetId, dataset.config, ensureFreshToken, pushToast]);
 
   const executeWrite = useCallback(
     async (
@@ -283,7 +460,6 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       localUpdater: (prev: HomeDataset) => HomeDataset
     ) => {
       if (!user) throw new Error('Utente non autenticato.');
-
       if (!settings.spreadsheetId.trim()) {
         throw new Error('Nessun ID Foglio Google configurato.');
       }
@@ -296,8 +472,13 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }));
 
       try {
-        await remoteFn(user.accessToken, settings.spreadsheetId.trim());
-        setDataset((prev) => localUpdater(prev));
+        const token = await ensureFreshToken();
+        await remoteFn(token, settings.spreadsheetId.trim());
+        setDataset((prev) => {
+          const next = localUpdater(prev);
+          persistDatasetCache(next);
+          return next;
+        });
         setSyncStatus({
           state: 'synced',
           lastSyncedAt: new Date().toISOString(),
@@ -307,6 +488,9 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         pushToast('success', `${label} — salvato su Google Sheets.`);
       } catch (err) {
         const msg = err instanceof Error ? err.message : `Errore: ${label}`;
+        if (msg.includes('401') || msg.toLowerCase().includes('authentication')) {
+          clearExpiredToken();
+        }
         setSyncStatus((prev) => ({
           ...prev,
           state: 'error',
@@ -317,7 +501,7 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         throw err;
       }
     },
-    [user, settings.spreadsheetId, pushToast]
+    [user, settings.spreadsheetId, ensureFreshToken, persistDatasetCache, clearExpiredToken, pushToast]
   );
 
   const saveConfig = useCallback(
@@ -533,6 +717,8 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     <HomeDataContext.Provider
       value={{
         user,
+        rememberedUser,
+        restoringSession,
         settings,
         dataset,
         syncStatus,
@@ -541,6 +727,7 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         pushToast,
         updateConnectionSettings,
         loginWithGoogle,
+        forgetRememberedUser,
         logout,
         syncFromSheets,
         initializeSheets,
