@@ -141,9 +141,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 <div className="font-editorial text-lg font-semibold leading-none text-stone-900">
                   {dataset.config.propertyName}
                 </div>
-                <div className="text-[11px] text-stone-500">
-                  {user?.isDemo ? 'Modalità Demo' : 'Google Sheets connesso'}
-                </div>
+                <div className="text-[11px] text-stone-500">Google Sheets connesso</div>
               </div>
             </div>
 
@@ -158,11 +156,6 @@ export const AppShell: React.FC<AppShellProps> = ({
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 font-medium text-amber-900">
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                   {syncStatus.pendingAction || 'Sincronizzazione...'}
-                </span>
-              ) : user?.isDemo ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100/90 px-3 py-1 font-medium text-amber-900">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-amber-700" />
-                  Modalità Demo (Salvataggio Locale)
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100/90 px-3 py-1 font-medium text-emerald-900">

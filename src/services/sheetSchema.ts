@@ -136,13 +136,13 @@ export const SHEET_HEADERS: Record<SheetTabName, string[]> = {
 export const DEFAULT_FLOORPLAN_PATH = `${import.meta.env.BASE_URL}default-floorplan.png`;
 
 export const DEFAULT_CONFIG: AppConfig = {
-  propertyName: import.meta.env.VITE_PROPERTY_NAME || 'Casa Solaro',
+  propertyName: import.meta.env.VITE_PROPERTY_NAME || 'Domus',
   floorplanImageUrl: DEFAULT_FLOORPLAN_PATH,
   currency: 'EUR',
   energyRateKwhEur: 0.28,
   baselineKwhPerM2Year: 42,
-  coOwnerAName: 'Stefano',
-  coOwnerBName: 'Alice',
+  coOwnerAName: 'Comproprietario A',
+  coOwnerBName: 'Comproprietario B',
 };
 
 const toNum = (val: string | undefined, fallback = 0): number => {

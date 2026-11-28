@@ -3,7 +3,6 @@ import {
   CheckCircle2,
   Database,
   KeyRound,
-  RotateCcw,
   Save,
   Settings2,
   Table2,
@@ -14,14 +13,11 @@ import { SHEET_HEADERS } from '../../services/sheetSchema';
 
 export const SettingsModule: React.FC = () => {
   const {
-    user,
     settings,
     dataset,
     updateConnectionSettings,
     saveConfig,
     initializeSheets,
-    seedInitialData,
-    resetDemoData,
     pushToast,
   } = useHomeData();
 
@@ -37,7 +33,6 @@ export const SettingsModule: React.FC = () => {
   const [spreadsheetId, setSpreadsheetId] = useState(settings.spreadsheetId);
   const [emails, setEmails] = useState(settings.allowedEmails.join(', '));
   const [initLoading, setInitLoading] = useState(false);
-  const [seedLoading, setSeedLoading] = useState(false);
   const [initResult, setInitResult] = useState<string | null>(null);
 
   const handleSaveProperty = async (e: React.FormEvent) => {
@@ -69,7 +64,7 @@ export const SettingsModule: React.FC = () => {
       spreadsheetId: spreadsheetId.trim(),
       allowedEmails: parsedEmails,
     });
-    pushToast('success', 'Impostazioni di connessione Google OAuth e Sheets salvate in locale.');
+    pushToast('success', 'Impostazioni di connessione salvate in locale.');
   };
 
   const handleInitializeSchema = async () => {
@@ -87,25 +82,6 @@ export const SettingsModule: React.FC = () => {
     }
   };
 
-  const handleSeedInitialData = async () => {
-    setSeedLoading(true);
-    setInitResult(null);
-    try {
-      const res = await seedInitialData();
-      const skippedMsg =
-        res.skippedTabs.length > 0
-          ? ` Schede già popolate mantenute intatte: ${res.skippedTabs.join(', ')}.`
-          : '';
-      setInitResult(
-        `Dati iniziali Casa Solaro caricati su: ${res.populatedTabs.join(', ')}.${skippedMsg}`
-      );
-    } catch (err) {
-      setInitResult(err instanceof Error ? err.message : 'Caricamento dati non riuscito.');
-    } finally {
-      setSeedLoading(false);
-    }
-  };
-
   return (
     <div className="space-y-6">
       <div>
@@ -113,8 +89,8 @@ export const SettingsModule: React.FC = () => {
           Google Sheets e Impostazioni Casa
         </h1>
         <p className="text-xs sm:text-sm text-stone-500 mt-1">
-          Configura i parametri domestici, la whitelist OAuth e inizializza automaticamente i fogli
-          del tuo Google Spreadsheet.
+          Configura i parametri domestici, la whitelist OAuth e verifica la struttura del Foglio
+          Google.
         </p>
       </div>
 
@@ -206,24 +182,13 @@ export const SettingsModule: React.FC = () => {
                 className="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs tabular-nums"
               />
               <p className="text-[11px] text-stone-400 mt-1">
-                Media per un appartamento italiano moderno: 35–55 kWh/m²/anno in base a classe
-                energetica e pompa di calore.
+                Media per un’abitazione moderna: 35–55 kWh/m²/anno in base a classe energetica e
+                pompa di calore.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-stone-100">
-            {user?.isDemo ? (
-              <button
-                type="button"
-                onClick={resetDemoData}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-stone-900 cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" /> Ripristina Dati Demo
-              </button>
-            ) : (
-              <div />
-            )}
+          <div className="flex justify-end pt-2 border-t border-stone-100">
             <button
               type="submit"
               disabled={savingProp}
@@ -251,7 +216,6 @@ export const SettingsModule: React.FC = () => {
                 type="text"
                 value={clientId}
                 onChange={(e) => setClientId(e.target.value)}
-                placeholder="xxxx.apps.googleusercontent.com"
                 className="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs"
               />
             </div>
@@ -263,7 +227,6 @@ export const SettingsModule: React.FC = () => {
                 type="text"
                 value={spreadsheetId}
                 onChange={(e) => setSpreadsheetId(e.target.value)}
-                placeholder="Incolla l’ID da docs.google.com/spreadsheets/d/<ID>/edit"
                 className="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs"
               />
             </div>
@@ -275,7 +238,6 @@ export const SettingsModule: React.FC = () => {
                 type="text"
                 value={emails}
                 onChange={(e) => setEmails(e.target.value)}
-                placeholder="proprietario1@gmail.com, proprietario2@gmail.com"
                 className="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs"
               />
             </div>
@@ -288,45 +250,26 @@ export const SettingsModule: React.FC = () => {
           </form>
 
           <div className="pt-3 border-t border-stone-100 space-y-2.5">
-            <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
               <div>
                 <div className="text-xs font-semibold text-stone-900 flex items-center gap-1.5">
                   <Database className="w-3.5 h-3.5 text-emerald-700" />
-                  Inizializzazione e Popolamento Google Sheets
+                  Verifica Schema Google Sheets
                 </div>
                 <p className="text-[11px] text-stone-500 mt-0.5">
-                  1) Crea automaticamente tutte le 8 schede e le intestazioni nel tuo Foglio Google.
-                  2) Carica subito planimetria, zone, mutuo e spese iniziali di Casa Solaro (solo
-                  nelle schede vuote).
+                  Crea eventuali schede o intestazioni mancanti senza toccare i dati già presenti.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={handleInitializeSchema}
-                  disabled={initLoading || seedLoading || user?.isDemo}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50 cursor-pointer"
-                >
-                  <Wand2 className="w-3.5 h-3.5" />
-                  {initLoading ? 'Inizializzazione...' : '1. Inizializza Fogli'}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSeedInitialData}
-                  disabled={initLoading || seedLoading || user?.isDemo}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-stone-800 disabled:opacity-50 cursor-pointer"
-                >
-                  <Database className="w-3.5 h-3.5 text-amber-300" />
-                  {seedLoading ? 'Caricamento...' : '2. Carica Dati Casa Solaro'}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleInitializeSchema}
+                disabled={initLoading}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50 shrink-0 cursor-pointer"
+              >
+                <Wand2 className="w-3.5 h-3.5" />
+                {initLoading ? 'Verifica...' : 'Inizializza Fogli'}
+              </button>
             </div>
-            {user?.isDemo && (
-              <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                Sei in Modalità Demo. Disconnettiti e accedi con il tuo account Google in whitelist
-                per inizializzare il Foglio Google reale.
-              </p>
-            )}
             {initResult && (
               <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs text-emerald-900 flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-700" />

@@ -1,12 +1,10 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { DEMO_DATASET } from '../data/demoData';
 import { signInWithGoogle, signOutGoogle } from '../services/googleAuth';
 import {
   deleteSheetRow,
   fetchAllDataFromSheets,
   initializeSpreadsheetSchema,
   saveConfigToSheet,
-  seedInitialDatasetToSheets,
   upsertSheetRow,
 } from '../services/googleSheets';
 import {
@@ -36,7 +34,6 @@ import type {
 } from '../types/models';
 
 const SETTINGS_STORAGE_KEY = 'domus_connection_settings_v3';
-const DEMO_DATA_STORAGE_KEY = 'domus_demo_dataset_v4_solaro';
 
 const DEFAULT_CLIENT_ID =
   '645824898046-n3pek9j8itm29fmjjnm25dlj1b63td05.apps.googleusercontent.com';
@@ -59,7 +56,6 @@ interface HomeDataContextValue {
   pushToast: (type: ToastMessage['type'], message: string) => void;
   updateConnectionSettings: (next: ConnectionSettings) => void;
   loginWithGoogle: () => Promise<void>;
-  enterDemoMode: () => void;
   logout: () => void;
   syncFromSheets: () => Promise<void>;
   initializeSheets: () => Promise<{
@@ -67,11 +63,6 @@ interface HomeDataContextValue {
     initializedHeaders: string[];
     spreadsheetTitle: string;
   }>;
-  seedInitialData: () => Promise<{
-    populatedTabs: string[];
-    skippedTabs: string[];
-  }>;
-  resetDemoData: () => void;
   saveConfig: (config: AppConfig) => Promise<void>;
   saveZone: (zone: Zone) => Promise<void>;
   deleteZone: (zoneId: string) => Promise<void>;
@@ -120,21 +111,6 @@ function loadInitialSettings(): ConnectionSettings {
   }
 }
 
-function loadDemoDataset(): HomeDataset {
-  try {
-    const raw = localStorage.getItem(DEMO_DATA_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as HomeDataset;
-      if (parsed && parsed.config && Array.isArray(parsed.zones)) {
-        return parsed;
-      }
-    }
-  } catch {
-    // fallback al dataset demo predefinito
-  }
-  return DEMO_DATASET;
-}
-
 const EMPTY_DATASET: HomeDataset = {
   config: DEFAULT_CONFIG,
   zones: [],
@@ -170,16 +146,6 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }, 4500);
   }, []);
 
-  const persistDemoIfNeeded = useCallback((next: HomeDataset, isDemo: boolean) => {
-    if (isDemo) {
-      try {
-        localStorage.setItem(DEMO_DATA_STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // ignora errori di quota localStorage
-      }
-    }
-  }, []);
-
   const updateConnectionSettings = useCallback((next: ConnectionSettings) => {
     setSettings(next);
     try {
@@ -191,25 +157,6 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const syncFromSheets = useCallback(async () => {
     if (!user) return;
-    if (user.isDemo) {
-      setSyncStatus({
-        state: 'syncing',
-        lastSyncedAt: syncStatus.lastSyncedAt,
-        errorMessage: null,
-        pendingAction: 'Aggiornamento area demo...',
-      });
-      await new Promise((r) => setTimeout(r, 260));
-      const refreshed = loadDemoDataset();
-      setDataset(refreshed);
-      setSyncStatus({
-        state: 'demo',
-        lastSyncedAt: new Date().toISOString(),
-        errorMessage: null,
-        pendingAction: null,
-      });
-      pushToast('info', 'Area demo aggiornata.');
-      return;
-    }
 
     if (!settings.spreadsheetId.trim()) {
       setSyncStatus({
@@ -255,17 +202,6 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // Al caricamento: fetch iniziale automatico una volta autenticato
   useEffect(() => {
     if (!user) return;
-    if (user.isDemo) {
-      setDataset(loadDemoDataset());
-      setSyncStatus({
-        state: 'demo',
-        lastSyncedAt: new Date().toISOString(),
-        errorMessage: null,
-        pendingAction: null,
-      });
-      return;
-    }
-
     if (settings.spreadsheetId.trim()) {
       void syncFromSheets();
     }
@@ -275,22 +211,8 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const loginWithGoogle = useCallback(async () => {
     const authUser = await signInWithGoogle(settings.clientId, settings.allowedEmails);
     setUser(authUser);
-    pushToast('success', `Accesso effettuato come ${authUser.name} (${authUser.email})`);
+    pushToast('success', `Accesso effettuato come ${authUser.name}`);
   }, [settings.clientId, settings.allowedEmails, pushToast]);
-
-  const enterDemoMode = useCallback(() => {
-    setUser({
-      email: 'stefanostelluti1@gmail.com',
-      name: 'Stefano (Modalità Locale)',
-      accessToken: 'demo-token',
-      expiresAt: Date.now() + 86400 * 1000,
-      isDemo: true,
-    });
-    pushToast(
-      'info',
-      'Modalità Locale attiva con i dati iniziali di Casa Solaro: le modifiche restano salvate sul browser finché non colleghi Google Sheets.'
-    );
-  }, [pushToast]);
 
   const logout = useCallback(() => {
     signOutGoogle(user);
@@ -304,17 +226,9 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     });
   }, [user]);
 
-  const resetDemoData = useCallback(() => {
-    localStorage.removeItem(DEMO_DATA_STORAGE_KEY);
-    setDataset(DEMO_DATASET);
-    pushToast('info', 'Dati demo ripristinati alla planimetria predefinita.');
-  }, [pushToast]);
-
   const initializeSheets = useCallback(async () => {
-    if (!user || user.isDemo) {
-      throw new Error(
-        'Accedi prima con Google OAuth per inizializzare il tuo Foglio Google reale.'
-      );
+    if (!user) {
+      throw new Error('Utente non autenticato.');
     }
     if (!settings.spreadsheetId.trim()) {
       throw new Error('Inserisci prima un ID Foglio Google valido.');
@@ -362,56 +276,6 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, [user, settings.spreadsheetId, dataset.config, pushToast]);
 
-  const seedInitialData = useCallback(async () => {
-    if (!user || user.isDemo) {
-      throw new Error(
-        'Accedi prima con Google OAuth per popolare il tuo Foglio Google reale.'
-      );
-    }
-    if (!settings.spreadsheetId.trim()) {
-      throw new Error('Inserisci prima un ID Foglio Google valido.');
-    }
-
-    setSyncStatus((prev) => ({
-      ...prev,
-      state: 'saving',
-      pendingAction: 'Caricamento dati iniziali Casa Solaro su Google Sheets...',
-      errorMessage: null,
-    }));
-
-    try {
-      const result = await seedInitialDatasetToSheets(
-        user.accessToken,
-        settings.spreadsheetId.trim(),
-        DEMO_DATASET,
-        user.email
-      );
-      const fresh = await fetchAllDataFromSheets(user.accessToken, settings.spreadsheetId.trim());
-      setDataset(fresh);
-      setSyncStatus({
-        state: 'synced',
-        lastSyncedAt: new Date().toISOString(),
-        errorMessage: null,
-        pendingAction: null,
-      });
-      pushToast(
-        'success',
-        `Dati iniziali Casa Solaro caricati su Google Sheets (${result.populatedTabs.length} schede popolate).`
-      );
-      return result;
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Caricamento dati iniziali non riuscito.';
-      setSyncStatus((prev) => ({
-        ...prev,
-        state: 'error',
-        errorMessage: msg,
-        pendingAction: null,
-      }));
-      pushToast('error', msg);
-      throw err;
-    }
-  }, [user, settings.spreadsheetId, pushToast]);
-
   const executeWrite = useCallback(
     async (
       label: string,
@@ -419,24 +283,6 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       localUpdater: (prev: HomeDataset) => HomeDataset
     ) => {
       if (!user) throw new Error('Utente non autenticato.');
-
-      if (user.isDemo) {
-        setSyncStatus((prev) => ({ ...prev, state: 'saving', pendingAction: label }));
-        await new Promise((r) => setTimeout(r, 140));
-        setDataset((prev) => {
-          const next = localUpdater(prev);
-          persistDemoIfNeeded(next, true);
-          return next;
-        });
-        setSyncStatus({
-          state: 'demo',
-          lastSyncedAt: new Date().toISOString(),
-          errorMessage: null,
-          pendingAction: null,
-        });
-        pushToast('success', `${label} (salvato in locale in Modalità Demo).`);
-        return;
-      }
 
       if (!settings.spreadsheetId.trim()) {
         throw new Error('Nessun ID Foglio Google configurato.');
@@ -458,7 +304,7 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           errorMessage: null,
           pendingAction: null,
         });
-        pushToast('success', `${label} — inviato a Google Sheets.`);
+        pushToast('success', `${label} — salvato su Google Sheets.`);
       } catch (err) {
         const msg = err instanceof Error ? err.message : `Errore: ${label}`;
         setSyncStatus((prev) => ({
@@ -471,7 +317,7 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         throw err;
       }
     },
-    [user, settings.spreadsheetId, persistDemoIfNeeded, pushToast]
+    [user, settings.spreadsheetId, pushToast]
   );
 
   const saveConfig = useCallback(
@@ -695,12 +541,9 @@ export const HomeDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         pushToast,
         updateConnectionSettings,
         loginWithGoogle,
-        enterDemoMode,
         logout,
         syncFromSheets,
         initializeSheets,
-        seedInitialData,
-        resetDemoData,
         saveConfig,
         saveZone,
         deleteZone,

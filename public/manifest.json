@@ -1,7 +1,7 @@
 {
-  "name": "Domus — Casa Solaro",
-  "short_name": "Casa Solaro",
-  "description": "Gestione casa personale, planimetria interattiva, spese, mutuo e documenti.",
+  "name": "Domus",
+  "short_name": "Domus",
+  "description": "Gestione casa personale.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#F8F7F4",
