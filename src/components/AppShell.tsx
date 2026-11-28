@@ -3,7 +3,6 @@ import {
   AlertCircle,
   CheckCircle2,
   FolderOpen,
-  Home,
   Landmark,
   LogOut,
   Map,
@@ -66,8 +65,12 @@ export const AppShell: React.FC<AppShellProps> = ({
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white dark:bg-[#1B1917] border-r border-stone-200/90 dark:border-stone-800 z-30">
         <div className="px-6 py-5 border-b border-stone-100 dark:border-stone-800">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-stone-900 dark:bg-amber-400/15 dark:border dark:border-amber-400/25 text-amber-300 flex items-center justify-center shadow-xs">
-              <Home className="w-4 h-4" />
+            <div className="w-9 h-9 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 overflow-hidden flex items-center justify-center shadow-xs p-0.5 shrink-0">
+              <img
+                src={`${import.meta.env.BASE_URL}icon-192.png`}
+                alt="Domus"
+                className="w-full h-full object-contain dark:invert dark:mix-blend-screen"
+              />
             </div>
             <div className="min-w-0">
               <div className="font-editorial text-xl font-semibold leading-tight text-stone-900 dark:text-stone-100 truncate">
@@ -166,8 +169,12 @@ export const AppShell: React.FC<AppShellProps> = ({
           <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
             {/* Intestazione Mobile compatta */}
             <div className="flex items-center gap-2.5 lg:hidden min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-stone-900 dark:bg-amber-400/15 dark:border dark:border-amber-400/25 text-amber-300 flex items-center justify-center shrink-0">
-                <Home className="w-4 h-4" />
+              <div className="w-8 h-8 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 overflow-hidden flex items-center justify-center p-0.5 shrink-0">
+                <img
+                  src={`${import.meta.env.BASE_URL}icon-192.png`}
+                  alt="Domus"
+                  className="w-full h-full object-contain dark:invert dark:mix-blend-screen"
+                />
               </div>
               <div className="min-w-0">
                 <div className="font-editorial text-base font-bold leading-tight text-stone-900 dark:text-stone-100 truncate">

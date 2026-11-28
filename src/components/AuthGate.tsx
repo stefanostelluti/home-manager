@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertTriangle, Home, Moon, Sun } from 'lucide-react';
+import { AlertTriangle, Moon, Sun } from 'lucide-react';
 import { useHomeData } from '../context/HomeDataContext';
 import { useTheme } from '../context/ThemeContext';
 import { UnauthorizedEmailError } from '../services/googleAuth';
@@ -44,8 +44,12 @@ export const AuthGate: React.FC = () => {
       </button>
 
       <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#1B1917] border border-stone-200/90 dark:border-stone-800 p-8 sm:p-10 shadow-sm text-center">
-        <div className="w-12 h-12 rounded-2xl bg-stone-900 dark:bg-amber-400/15 dark:border dark:border-amber-400/25 text-amber-300 flex items-center justify-center mx-auto shadow-xs">
-          <Home className="w-5 h-5" />
+        <div className="w-16 h-16 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-700 overflow-hidden flex items-center justify-center mx-auto shadow-xs p-1">
+          <img
+            src={`${import.meta.env.BASE_URL}icon-192.png`}
+            alt="Domus"
+            className="w-full h-full object-contain dark:invert dark:mix-blend-screen"
+          />
         </div>
 
         <h1 className="font-editorial text-3xl font-bold text-stone-900 dark:text-stone-100 tracking-tight mt-5">
