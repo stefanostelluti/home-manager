@@ -35,9 +35,12 @@ import type {
   ZoneComment,
 } from '../types/models';
 
-const SETTINGS_STORAGE_KEY = 'domus_connection_settings_v2';
+const SETTINGS_STORAGE_KEY = 'domus_connection_settings_v3';
 const DEMO_DATA_STORAGE_KEY = 'domus_demo_dataset_v4_solaro';
 
+const DEFAULT_CLIENT_ID =
+  '645824898046-n3pek9j8itm29fmjjnm25dlj1b63td05.apps.googleusercontent.com';
+const DEFAULT_SPREADSHEET_ID = '1TIu4gXTXtllDF5fG00DlC6zEAbNiNtAzXjSHifOUb-0';
 const DEFAULT_ALLOWED_EMAILS = ['stefanostelluti1@gmail.com', 'alice.caputo.ac@gmail.com'];
 
 export interface ToastMessage {
@@ -95,8 +98,8 @@ function loadInitialSettings(): ConnectionSettings {
     .filter(Boolean);
 
   const envDefaults: ConnectionSettings = {
-    clientId: import.meta.env.VITE_GOOGLE_CLIENT_ID || '',
-    spreadsheetId: import.meta.env.VITE_GOOGLE_SPREADSHEET_ID || '',
+    clientId: import.meta.env.VITE_GOOGLE_CLIENT_ID || DEFAULT_CLIENT_ID,
+    spreadsheetId: import.meta.env.VITE_GOOGLE_SPREADSHEET_ID || DEFAULT_SPREADSHEET_ID,
     allowedEmails: envEmails.length > 0 ? envEmails : DEFAULT_ALLOWED_EMAILS,
   };
 
