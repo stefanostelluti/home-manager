@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { AlertTriangle, Home } from 'lucide-react';
+import { AlertTriangle, Home, Moon, Sun } from 'lucide-react';
 import { useHomeData } from '../context/HomeDataContext';
+import { useTheme } from '../context/ThemeContext';
 import { UnauthorizedEmailError } from '../services/googleAuth';
 
 export const AuthGate: React.FC = () => {
   const { loginWithGoogle } = useHomeData();
+  const { isDark, toggleTheme } = useTheme();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<{ title: string; detail: string } | null>(null);
 
@@ -31,23 +33,34 @@ export const AuthGate: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F7F4] px-4 py-10 flex items-center justify-center">
-      <div className="w-full max-w-sm rounded-3xl bg-white border border-stone-200/90 p-8 sm:p-10 shadow-sm text-center">
-        <div className="w-12 h-12 rounded-2xl bg-stone-900 text-amber-300 flex items-center justify-center mx-auto shadow-xs">
+    <div className="min-h-dvh bg-[#F8F7F4] dark:bg-[#0F0E0D] px-4 py-10 flex items-center justify-center relative transition-colors">
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label={isDark ? 'Passa a modalità chiara' : 'Passa a modalità scura'}
+        className="fixed top-4 right-4 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#1B1917] p-2.5 text-stone-600 dark:text-amber-300 shadow-xs hover:bg-stone-100 dark:hover:bg-stone-800 transition cursor-pointer"
+      >
+        {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+      </button>
+
+      <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#1B1917] border border-stone-200/90 dark:border-stone-800 p-8 sm:p-10 shadow-sm text-center">
+        <div className="w-12 h-12 rounded-2xl bg-stone-900 dark:bg-amber-400/15 dark:border dark:border-amber-400/25 text-amber-300 flex items-center justify-center mx-auto shadow-xs">
           <Home className="w-5 h-5" />
         </div>
 
-        <h1 className="font-editorial text-3xl font-bold text-stone-900 tracking-tight mt-5">
+        <h1 className="font-editorial text-3xl font-bold text-stone-900 dark:text-stone-100 tracking-tight mt-5">
           Domus
         </h1>
-        <p className="text-xs text-stone-500 mt-1.5">Accesso riservato</p>
+        <p className="text-xs text-stone-500 dark:text-stone-400 mt-1.5">Accesso riservato</p>
 
         {error && (
-          <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-3.5 text-left flex gap-2.5">
-            <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+          <div className="mt-6 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/50 p-3.5 text-left flex gap-2.5">
+            <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
             <div>
-              <div className="text-xs font-semibold text-red-900">{error.title}</div>
-              <p className="text-[11px] text-red-700 mt-0.5 leading-relaxed">{error.detail}</p>
+              <div className="text-xs font-semibold text-red-900 dark:text-red-200">{error.title}</div>
+              <p className="text-[11px] text-red-700 dark:text-red-300 mt-0.5 leading-relaxed">
+                {error.detail}
+              </p>
             </div>
           </div>
         )}
@@ -56,7 +69,7 @@ export const AuthGate: React.FC = () => {
           type="button"
           onClick={handleGoogleSignIn}
           disabled={loading}
-          className="mt-8 w-full flex items-center justify-center gap-3 rounded-xl bg-stone-900 px-5 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-stone-800 active:scale-[0.99] transition disabled:opacity-60 cursor-pointer"
+          className="mt-8 w-full flex items-center justify-center gap-3 rounded-xl bg-stone-900 dark:bg-stone-100 px-5 py-3.5 text-sm font-semibold text-white dark:text-stone-950 shadow-sm hover:bg-stone-800 dark:hover:bg-white active:scale-[0.98] transition disabled:opacity-60 cursor-pointer"
         >
           <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
             <path

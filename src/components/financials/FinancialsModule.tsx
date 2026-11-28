@@ -55,19 +55,19 @@ const GENERAL_CATEGORIES = [
 ];
 
 const PURCHASE_BADGE: Record<PurchaseStatus, string> = {
-  Pianificato: 'bg-stone-100 text-stone-700 border-stone-200',
-  Ordinato: 'bg-amber-50 text-amber-800 border-amber-200',
-  'Consegnato/Installato': 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  Pianificato:
+    'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-700',
+  Ordinato:
+    'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/30',
+  'Consegnato/Installato':
+    'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30',
 };
 
+const INPUT_CLASS =
+  'w-full rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-2.5 sm:py-2 text-base sm:text-xs text-stone-900 dark:text-stone-100 focus:border-amber-700 dark:focus:border-amber-500 focus:outline-none';
+
 export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFinancials }) => {
-  const {
-    dataset,
-    saveFinancial,
-    deleteFinancial,
-    saveFurniture,
-    deleteFurniture,
-  } = useHomeData();
+  const { dataset, saveFinancial, deleteFinancial, saveFurniture, deleteFurniture } = useHomeData();
 
   const [subTab, setSubTab] = useState<FinSubTab>('furniture');
   const [selectedRoomFilter, setSelectedRoomFilter] = useState<string>('ALL');
@@ -75,7 +75,6 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
   const [filterFund, setFilterFund] = useState('ALL');
   const [filterModule, setFilterModule] = useState('ALL');
 
-  // Form Spesa Finanziaria / Acquisto
   const [showFinForm, setShowFinForm] = useState(false);
   const [editingFinId, setEditingFinId] = useState<string | null>(null);
   const [entryType, setEntryType] = useState<FinancialEntryType>('Acquisto');
@@ -94,7 +93,6 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
   const [notes, setNotes] = useState('');
   const [savingFin, setSavingFin] = useState(false);
 
-  // Form Rapido Arredamento (direttamente da Finanze, con selezione Stanza!)
   const [showFurnForm, setShowFurnForm] = useState(false);
   const [editingFurnId, setEditingFurnId] = useState<string | null>(null);
   const [furnZoneId, setFurnZoneId] = useState(dataset.zones[0]?.id || '');
@@ -117,7 +115,6 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
   const unifiedLedger = useMemo(() => buildUnifiedLedger(dataset), [dataset]);
   const zoneMap = useMemo(() => new Map(dataset.zones.map((z) => [z.id, z])), [dataset.zones]);
 
-  // Calcolo cristallino dei 3 pilastri richiesti: Mutuo, Esborso Diretto Acquisto, Arredamento
   const pillars = useMemo(() => {
     const mortgageQuota = dataset.financials
       .filter((f) => f.type === 'Acquisto' && f.fundingSource === 'Mutuo / Finanziamento')
@@ -164,7 +161,6 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
     };
   }, [dataset, unifiedLedger]);
 
-  // Arredamento filtrato per stanza
   const filteredFurniture = useMemo(() => {
     return dataset.furniture.filter((item) => {
       if (selectedRoomFilter !== 'ALL' && item.zoneId !== selectedRoomFilter) return false;
@@ -204,7 +200,6 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
     [dataset.financials]
   );
 
-  // Handlers Spesa Finanziaria
   const resetFinForm = (defaultType: FinancialEntryType = 'Acquisto') => {
     setEditingFinId(null);
     setEntryType(defaultType);
@@ -280,7 +275,6 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
     }
   };
 
-  // Handlers Arredamento da Finanze
   const resetFurnForm = () => {
     setEditingFurnId(null);
     setFurnZoneId(
@@ -362,26 +356,25 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Intestazione */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-stone-900 tracking-tight">
+          <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-stone-900 dark:text-stone-100 tracking-tight">
             Finanze, Acquisto e Arredamento
           </h1>
-          <p className="text-xs sm:text-sm text-stone-500 mt-1">
-            Quadro immediato tra quota finanziata con mutuo, esborso diretto dai risparmi e budget
-            arredamento stanza per stanza.
+          <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-1">
+            Mutuo, esborso diretto dai risparmi e spese arredamento stanza per stanza.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 sm:flex items-center gap-2">
           <button
             type="button"
             onClick={onExportFinancials}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#1B1917] px-3.5 py-2 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-800 cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-700" />
+            <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
             Esporta AI
           </button>
           <button
@@ -391,10 +384,10 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
               setShowFinForm(false);
               setShowFurnForm((v) => !v);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-sky-300 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-900 hover:bg-sky-100 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-sky-300 dark:border-sky-500/30 bg-sky-50 dark:bg-sky-500/15 px-3 py-2.5 sm:py-2 text-xs font-semibold text-sky-900 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-500/25 cursor-pointer"
           >
             <Sofa className="w-3.5 h-3.5" />
-            + Aggiungi Arredo
+            + Arredo
           </button>
           <button
             type="button"
@@ -403,115 +396,113 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
               setShowFurnForm(false);
               setShowFinForm((v) => !v);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-stone-800 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-stone-900 dark:bg-stone-100 px-3 py-2.5 sm:py-2 text-xs font-semibold text-white dark:text-stone-950 hover:bg-stone-800 dark:hover:bg-white cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            + Spesa Acquisto / Casa
+            + Spesa Casa
           </button>
         </div>
       </div>
 
-      {/* I 3 PILASTRI PRINCIPALI DI SPESA (+ Rate Mensili) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* Pilastro 1: Mutuo */}
-        <div className="rounded-2xl bg-stone-900 text-white p-5 flex flex-col justify-between">
+      {/* I 3 PILASTRI PRINCIPALI */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+        <div className="rounded-2xl bg-stone-900 dark:bg-[#1B1917] dark:border dark:border-stone-700 text-white p-4 sm:p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-stone-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
               1. Finanziato con Mutuo
             </span>
             <Landmark className="w-4 h-4 text-amber-300" />
           </div>
-          <div className="mt-3">
+          <div className="mt-2.5">
             <div className="text-2xl sm:text-3xl font-bold tabular-nums">
               {formatCurrency(pillars.mortgageQuota, currency)}
             </div>
             <p className="text-xs text-stone-400 mt-1">
-              Quota del prezzo immobile coperta dalla banca (non pesa sulla liquidità immediata).
+              Quota immobile coperta dalla banca.
             </p>
           </div>
         </div>
 
-        {/* Pilastro 2: Esborso Diretto Acquisto (Anticipo + Spese Accessorie sommati insieme!) */}
-        <div className="rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50/70 border border-amber-200/90 p-5 flex flex-col justify-between">
+        <div className="rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50/70 dark:from-amber-500/15 dark:to-orange-500/10 border border-amber-200/90 dark:border-amber-500/30 p-4 sm:p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-amber-900">
-              2. Esborso Diretto Acquisto (Risparmi)
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-900 dark:text-amber-300">
+              2. Esborso Diretto Acquisto
             </span>
-            <PiggyBank className="w-4 h-4 text-amber-700" />
+            <PiggyBank className="w-4 h-4 text-amber-700 dark:text-amber-400" />
           </div>
-          <div className="mt-3">
-            <div className="text-2xl sm:text-3xl font-bold text-stone-900 tabular-nums">
+          <div className="mt-2.5">
+            <div className="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-100 tabular-nums">
               {formatCurrency(pillars.directAcquisitionTotal, currency)}
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-amber-950/80 tabular-nums">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-amber-950/80 dark:text-amber-200/85 tabular-nums">
               <span>
                 Anticipo: <strong>{formatCurrency(pillars.downPayment, currency)}</strong>
               </span>
               <span>+</span>
               <span>
-                Spese accessorie:{' '}
-                <strong>{formatCurrency(pillars.accessoryCosts, currency)}</strong>
+                Accessorie: <strong>{formatCurrency(pillars.accessoryCosts, currency)}</strong>
               </span>
             </div>
           </div>
         </div>
 
-        {/* Pilastro 3: Arredamento */}
-        <div className="rounded-2xl bg-gradient-to-br from-sky-50/80 to-white border border-sky-200/90 p-5 flex flex-col justify-between">
+        <div className="rounded-2xl bg-gradient-to-br from-sky-50/80 to-white dark:from-sky-500/15 dark:to-[#1B1917] border border-sky-200/90 dark:border-sky-500/30 p-4 sm:p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-sky-900">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-900 dark:text-sky-300">
               3. Spese Arredamento
             </span>
-            <Sofa className="w-4 h-4 text-sky-700" />
+            <Sofa className="w-4 h-4 text-sky-700 dark:text-sky-400" />
           </div>
-          <div className="mt-3">
-            <div className="text-2xl sm:text-3xl font-bold text-stone-900 tabular-nums">
+          <div className="mt-2.5">
+            <div className="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-100 tabular-nums">
               {formatCurrency(pillars.furnitureEffective, currency)}
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-600 tabular-nums">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-stone-600 dark:text-stone-300 tabular-nums">
               <span>
-                Effettivo: <strong className="text-sky-900">{formatCurrency(pillars.furnitureActual, currency)}</strong>
+                Effettivo:{' '}
+                <strong className="text-sky-900 dark:text-sky-300">
+                  {formatCurrency(pillars.furnitureActual, currency)}
+                </strong>
               </span>
               <span>•</span>
               <span>
-                Stimato: <strong>{formatCurrency(pillars.furnitureEstimated, currency)}</strong>
+                Stima: <strong>{formatCurrency(pillars.furnitureEstimated, currency)}</strong>
               </span>
-              <span>({dataset.furniture.length} voci)</span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Form Rapido Aggiungi / Modifica Arredo (con scelta Stanza) */}
+      {/* Form Arredo */}
       {showFurnForm && (
         <form
           onSubmit={handleSaveFurn}
-          className="rounded-2xl border border-sky-200 bg-sky-50/40 p-5 space-y-4"
+          className="rounded-2xl border border-sky-200 dark:border-sky-500/30 bg-sky-50/40 dark:bg-sky-500/10 p-4 sm:p-5 space-y-4"
         >
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-stone-900 flex items-center gap-2">
-              <Sofa className="w-4 h-4 text-sky-700" />
+            <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100 flex items-center gap-2">
+              <Sofa className="w-4 h-4 text-sky-700 dark:text-sky-400" />
               {editingFurnId ? 'Modifica Spesa Arredamento' : 'Nuova Spesa di Arredamento'}
             </h3>
             <button
               type="button"
               onClick={() => setShowFurnForm(false)}
-              className="text-xs text-stone-500 hover:text-stone-900 cursor-pointer"
+              className="text-xs text-stone-500 dark:text-stone-400 cursor-pointer"
             >
               Annulla
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[11px] font-semibold text-stone-700 mb-1">
+              <label className="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">
                 Stanza / Zona *
               </label>
               <select
                 required
                 value={furnZoneId}
                 onChange={(e) => setFurnZoneId(e.target.value)}
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+                className={INPUT_CLASS}
               >
                 {dataset.zones.map((z) => (
                   <option key={z.id} value={z.id}>
@@ -521,7 +512,7 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
               </select>
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-[11px] font-semibold text-stone-700 mb-1">
+              <label className="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">
                 Nome Mobile / Elettrodomestico *
               </label>
               <input
@@ -529,17 +520,19 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
                 required
                 value={furnName}
                 onChange={(e) => setFurnName(e.target.value)}
-                placeholder="es. Cucina con Isola, Divano Soggiorno, Letto Matrimoniale"
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+                placeholder="es. Cucina con Isola, Divano Soggiorno"
+                className={INPUT_CLASS}
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-stone-700 mb-1">Stato</label>
+              <label className="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">
+                Stato
+              </label>
               <select
                 value={furnStatus}
                 onChange={(e) => setFurnStatus(e.target.value as PurchaseStatus)}
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+                className={INPUT_CLASS}
               >
                 <option value="Pianificato">Pianificato</option>
                 <option value="Ordinato">Ordinato</option>
@@ -547,7 +540,7 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-stone-700 mb-1">
+              <label className="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">
                 Costo Stimato ({currency})
               </label>
               <input
@@ -557,11 +550,11 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
                 value={furnEst}
                 onChange={(e) => setFurnEst(e.target.value)}
                 placeholder="0"
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs tabular-nums"
+                className={`${INPUT_CLASS} tabular-nums`}
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-stone-700 mb-1">
+              <label className="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">
                 Costo Effettivo ({currency})
               </label>
               <input
@@ -571,18 +564,18 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
                 value={furnAct}
                 onChange={(e) => setFurnAct(e.target.value)}
                 placeholder="0"
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs tabular-nums"
+                className={`${INPUT_CLASS} tabular-nums`}
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-stone-700 mb-1">
+              <label className="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">
                 Fonte di Finanziamento
               </label>
               <select
                 value={furnFunding}
                 onChange={(e) => setFurnFunding(e.target.value)}
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+                className={INPUT_CLASS}
               >
                 {fundingOptions.map((opt) => (
                   <option key={opt} value={opt}>
@@ -592,19 +585,19 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-stone-700 mb-1">
+              <label className="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">
                 Negozio / Fornitore
               </label>
               <input
                 type="text"
                 value={furnVendor}
                 onChange={(e) => setFurnVendor(e.target.value)}
-                placeholder="IKEA, Mondo Convenienza, Veneta Cucine..."
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+                placeholder="IKEA, Veneta Cucine..."
+                className={INPUT_CLASS}
               />
             </div>
             <div className="flex items-end pb-1.5">
-              <label className="inline-flex items-center gap-2 text-xs font-semibold text-stone-800 cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-stone-800 dark:text-stone-200 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={furnInstallment}
@@ -617,9 +610,9 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
           </div>
 
           {furnInstallment && (
-            <div className="grid grid-cols-3 gap-3 rounded-xl bg-white border border-stone-200 p-3">
+            <div className="grid grid-cols-3 gap-3 rounded-xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-stone-700 p-3">
               <div>
-                <label className="block text-[10px] font-semibold text-stone-600 mb-1">
+                <label className="block text-[10px] font-semibold text-stone-600 dark:text-stone-400 mb-1">
                   N° Rate
                 </label>
                 <input
@@ -627,24 +620,24 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
                   min="1"
                   value={furnInstCount}
                   onChange={(e) => setFurnInstCount(e.target.value)}
-                  className="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs tabular-nums"
+                  className={`${INPUT_CLASS} tabular-nums`}
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold text-stone-600 mb-1">
-                  Rate Pagate
+                <label className="block text-[10px] font-semibold text-stone-600 dark:text-stone-400 mb-1">
+                  Pagate
                 </label>
                 <input
                   type="number"
                   min="0"
                   value={furnInstPaid}
                   onChange={(e) => setFurnInstPaid(e.target.value)}
-                  className="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs tabular-nums"
+                  className={`${INPUT_CLASS} tabular-nums`}
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold text-stone-600 mb-1">
-                  Rata Mensile ({currency})
+                <label className="block text-[10px] font-semibold text-stone-600 dark:text-stone-400 mb-1">
+                  Rata ({currency})
                 </label>
                 <input
                   type="number"
@@ -653,20 +646,22 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
                   value={furnInstMonthly}
                   onChange={(e) => setFurnInstMonthly(e.target.value)}
                   placeholder="Auto"
-                  className="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs tabular-nums"
+                  className={`${INPUT_CLASS} tabular-nums`}
                 />
               </div>
             </div>
           )}
 
           <div>
-            <label className="block text-[11px] font-semibold text-stone-700 mb-1">Note</label>
+            <label className="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">
+              Note
+            </label>
             <input
               type="text"
               value={furnNotes}
               onChange={(e) => setFurnNotes(e.target.value)}
               placeholder="Finiture, misure, consegna..."
-              className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+              className={INPUT_CLASS}
             />
           </div>
 
@@ -674,37 +669,39 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
             <button
               type="submit"
               disabled={savingFurn}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 dark:bg-stone-100 px-4 py-2.5 sm:py-2 text-xs font-semibold text-white dark:text-stone-950 disabled:opacity-50 cursor-pointer"
             >
               <Save className="w-3.5 h-3.5" />
-              {savingFurn ? 'Salvataggio...' : 'Salva Arredo su Sheets'}
+              {savingFurn ? 'Salvataggio...' : 'Salva Arredo'}
             </button>
           </div>
         </form>
       )}
 
-      {/* Form Nuova / Modifica Voce Acquisto o Spesa Generale */}
+      {/* Form Spesa Acquisto / Casa */}
       {showFinForm && (
         <form
           onSubmit={handleSaveFinEntry}
-          className="rounded-2xl border border-amber-200 bg-amber-50/40 p-5 space-y-4"
+          className="rounded-2xl border border-amber-200 dark:border-amber-500/30 bg-amber-50/40 dark:bg-amber-500/10 p-4 sm:p-5 space-y-4"
         >
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-stone-900">
+            <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
               {editingFinId ? 'Modifica Voce Finanziaria' : 'Nuova Spesa di Acquisto o Casa'}
             </h3>
             <button
               type="button"
               onClick={() => setShowFinForm(false)}
-              className="text-xs text-stone-500 hover:text-stone-800 cursor-pointer"
+              className="text-xs text-stone-500 dark:text-stone-400 cursor-pointer"
             >
               Annulla
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[11px] font-semibold text-stone-700 mb-1">Tipo</label>
+              <label className="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">
+                Tipo
+              </label>
               <select
                 value={entryType}
                 onChange={(e) => {
@@ -712,20 +709,20 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
                   setEntryType(t);
                   setCategory(t === 'Acquisto' ? ACQ_CATEGORIES[0] : GENERAL_CATEGORIES[0]);
                 }}
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+                className={INPUT_CLASS}
               >
                 <option value="Acquisto">Acquisto</option>
                 <option value="Spesa Generale">Spesa Generale</option>
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-stone-700 mb-1">
+              <label className="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">
                 Categoria
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+                className={INPUT_CLASS}
               >
                 {(entryType === 'Acquisto' ? ACQ_CATEGORIES : GENERAL_CATEGORIES).map((c) => (
                   <option key={c} value={c}>
@@ -735,11 +732,13 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-stone-700 mb-1">Stato</label>
+              <label className="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">
+                Stato
+              </label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as PaymentStatus)}
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+                className={INPUT_CLASS}
               >
                 <option value="Pagato">Pagato</option>
                 <option value="In Sospeso">In Sospeso</option>
@@ -748,7 +747,7 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-[11px] font-semibold text-stone-700 mb-1">
+              <label className="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">
                 Descrizione / Titolo *
               </label>
               <input
@@ -756,13 +755,12 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="es. Onorario Notaio Rogito, Polizza Casa Annuale"
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+                className={INPUT_CLASS}
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-stone-700 mb-1">
+              <label className="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">
                 Importo ({currency}) *
               </label>
               <input
@@ -772,28 +770,30 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
                 step="0.01"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs tabular-nums"
+                className={`${INPUT_CLASS} tabular-nums`}
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-stone-700 mb-1">Data</label>
+              <label className="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">
+                Data
+              </label>
               <input
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+                className={INPUT_CLASS}
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-stone-700 mb-1">
+              <label className="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">
                 Fonte di Finanziamento
               </label>
               <select
                 value={fundingSource}
                 onChange={(e) => setFundingSource(e.target.value)}
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+                className={INPUT_CLASS}
               >
                 {fundingOptions.map((opt) => (
                   <option key={opt} value={opt}>
@@ -804,7 +804,7 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
             </div>
 
             <div className="flex items-end pb-1.5">
-              <label className="inline-flex items-center gap-2 text-xs font-semibold text-stone-800 cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-stone-800 dark:text-stone-200 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={isInstallment}
@@ -817,9 +817,9 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
           </div>
 
           {isInstallment && (
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 rounded-xl bg-white border border-stone-200 p-3">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 rounded-xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-stone-700 p-3">
               <div>
-                <label className="block text-[10px] font-semibold text-stone-600 mb-1">
+                <label className="block text-[10px] font-semibold text-stone-600 dark:text-stone-400 mb-1">
                   N° Rate
                 </label>
                 <input
@@ -827,24 +827,24 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
                   min="1"
                   value={instCount}
                   onChange={(e) => setInstCount(e.target.value)}
-                  className="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs tabular-nums"
+                  className={`${INPUT_CLASS} tabular-nums`}
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold text-stone-600 mb-1">
-                  Rate Pagate
+                <label className="block text-[10px] font-semibold text-stone-600 dark:text-stone-400 mb-1">
+                  Pagate
                 </label>
                 <input
                   type="number"
                   min="0"
                   value={instPaid}
                   onChange={(e) => setInstPaid(e.target.value)}
-                  className="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs tabular-nums"
+                  className={`${INPUT_CLASS} tabular-nums`}
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold text-stone-600 mb-1">
-                  Rata Mensile ({currency})
+                <label className="block text-[10px] font-semibold text-stone-600 dark:text-stone-400 mb-1">
+                  Rata ({currency})
                 </label>
                 <input
                   type="number"
@@ -853,40 +853,43 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
                   value={instMonthly}
                   onChange={(e) => setInstMonthly(e.target.value)}
                   placeholder="Auto"
-                  className="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs tabular-nums"
+                  className={`${INPUT_CLASS} tabular-nums`}
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold text-stone-600 mb-1">
+                <label className="block text-[10px] font-semibold text-stone-600 dark:text-stone-400 mb-1">
                   Inizio
                 </label>
                 <input
                   type="date"
                   value={instStart}
                   onChange={(e) => setInstStart(e.target.value)}
-                  className="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs"
+                  className={INPUT_CLASS}
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold text-stone-600 mb-1">Fine</label>
+                <label className="block text-[10px] font-semibold text-stone-600 dark:text-stone-400 mb-1">
+                  Fine
+                </label>
                 <input
                   type="date"
                   value={instEnd}
                   onChange={(e) => setInstEnd(e.target.value)}
-                  className="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs"
+                  className={INPUT_CLASS}
                 />
               </div>
             </div>
           )}
 
           <div>
-            <label className="block text-[11px] font-semibold text-stone-700 mb-1">Note</label>
+            <label className="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">
+              Note
+            </label>
             <input
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Riferimento fattura, detrazione fiscale..."
-              className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs"
+              className={INPUT_CLASS}
             />
           </div>
 
@@ -894,16 +897,16 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
             <button
               type="submit"
               disabled={savingFin}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 dark:bg-stone-100 px-4 py-2.5 sm:py-2 text-xs font-semibold text-white dark:text-stone-950 disabled:opacity-50 cursor-pointer"
             >
               <Save className="w-3.5 h-3.5" />
-              {savingFin ? 'Salvataggio...' : 'Salva Voce Finanziaria'}
+              {savingFin ? 'Salvataggio...' : 'Salva Voce'}
             </button>
           </div>
         </form>
       )}
 
-      {/* DASHBOARD GRAFICI INTERATTIVI */}
+      {/* DASHBOARD GRAFICI */}
       <FinancialCharts
         dataset={dataset}
         selectedRoomFilter={selectedRoomFilter}
@@ -913,26 +916,26 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
         }}
       />
 
-      {/* Sotto-schede Dettaglio */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-stone-200/80">
-        <div className="inline-flex flex-wrap rounded-xl bg-stone-200/70 p-1 gap-1">
+      {/* Sotto-schede scorrevoli su mobile */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-stone-200/80 dark:border-stone-800">
+        <div className="flex overflow-x-auto no-scrollbar rounded-xl bg-stone-200/70 dark:bg-stone-900 p-1 gap-1">
           {[
             { id: 'furniture' as FinSubTab, label: `Arredamento (${dataset.furniture.length})` },
-            { id: 'acquisition' as FinSubTab, label: `Acquisto e Rogito (${acquisitionEntries.length})` },
-            { id: 'ledger' as FinSubTab, label: `Registro Completo (${unifiedLedger.length})` },
+            { id: 'acquisition' as FinSubTab, label: `Acquisto (${acquisitionEntries.length})` },
+            { id: 'ledger' as FinSubTab, label: `Registro (${unifiedLedger.length})` },
             {
               id: 'installments' as FinSubTab,
-              label: `Rateizzazioni (${pillars.installmentRows.length})`,
+              label: `Rate (${pillars.installmentRows.length})`,
             },
           ].map((t) => (
             <button
               key={t.id}
               type="button"
               onClick={() => setSubTab(t.id)}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+              className={`rounded-lg px-3.5 py-2 sm:py-1.5 text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
                 subTab === t.id
-                  ? 'bg-white text-stone-900 shadow-2xs'
-                  : 'text-stone-600 hover:text-stone-900'
+                  ? 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-2xs'
+                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
               }`}
             >
               {t.label}
@@ -941,21 +944,21 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
         </div>
 
         {subTab === 'ledger' && (
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2">
+            <div className="relative col-span-2 sm:col-span-1">
               <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Filtra spese..."
-                className="rounded-xl border border-stone-300 bg-white pl-8 pr-3 py-1.5 text-xs focus:border-amber-700 focus:outline-none"
+                className="w-full rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 pl-8 pr-3 py-2 sm:py-1.5 text-base sm:text-xs text-stone-900 dark:text-stone-100 focus:border-amber-700 focus:outline-none"
               />
             </div>
             <select
               value={filterModule}
               onChange={(e) => setFilterModule(e.target.value)}
-              className="rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-xs"
+              className="rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 px-2.5 py-2 sm:py-1.5 text-xs text-stone-900 dark:text-stone-100"
             >
               <option value="ALL">Tutti i Moduli</option>
               <option value="Arredo">Arredo</option>
@@ -966,7 +969,7 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
             <select
               value={filterFund}
               onChange={(e) => setFilterFund(e.target.value)}
-              className="rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-xs"
+              className="rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 px-2.5 py-2 sm:py-1.5 text-xs text-stone-900 dark:text-stone-100"
             >
               <option value="ALL">Tutte le Fonti</option>
               {fundingOptions.map((opt) => (
@@ -979,45 +982,41 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
         )}
       </div>
 
-      {/* SCHEDA 1: SEZIONE DEDICATA ARREDAMENTO CON FILTRO PER STANZA */}
+      {/* SCHEDA 1: ARREDAMENTO PER STANZA */}
       {subTab === 'furniture' && (
         <div className="space-y-4">
-          {/* Pillole filtro stanza */}
-          <div className="rounded-2xl bg-white border border-stone-200/90 p-4 space-y-3">
+          <div className="rounded-2xl bg-white dark:bg-[#1B1917] border border-stone-200/90 dark:border-stone-800 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                Filtra Arredamento per Stanza
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                Filtra per Stanza
               </span>
               <div className="flex flex-wrap items-center gap-3 text-xs tabular-nums">
-                <span className="text-stone-500">
-                  Voci: <strong className="text-stone-900">{filteredFurnitureTotals.count}</strong>
-                </span>
-                <span className="text-stone-500">
-                  Stimato:{' '}
-                  <strong className="text-stone-900">
+                <span className="text-stone-500 dark:text-stone-400">
+                  Stima:{' '}
+                  <strong className="text-stone-900 dark:text-stone-100">
                     {formatCurrency(filteredFurnitureTotals.est, currency)}
                   </strong>
                 </span>
-                <span className="text-stone-500">
+                <span className="text-stone-500 dark:text-stone-400">
                   Effettivo:{' '}
-                  <strong className="text-sky-800">
+                  <strong className="text-sky-700 dark:text-sky-400">
                     {formatCurrency(filteredFurnitureTotals.act, currency)}
                   </strong>
                 </span>
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex sm:flex-wrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
               <button
                 type="button"
                 onClick={() => setSelectedRoomFilter('ALL')}
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
                   selectedRoomFilter === 'ALL'
-                    ? 'bg-stone-900 text-white'
-                    : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                    ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-950'
+                    : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300'
                 }`}
               >
-                Tutte le stanze ({dataset.furniture.length})
+                Tutte ({dataset.furniture.length})
               </button>
               {dataset.zones.map((z) => {
                 const count = dataset.furniture.filter((f) => f.zoneId === z.id).length;
@@ -1027,10 +1026,10 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
                     key={z.id}
                     type="button"
                     onClick={() => setSelectedRoomFilter(z.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
                       active
-                        ? 'bg-sky-800 text-white'
-                        : 'bg-white border border-stone-200 text-stone-700 hover:border-stone-400'
+                        ? 'bg-sky-700 text-white'
+                        : 'bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300'
                     }`}
                   >
                     <span
@@ -1046,16 +1045,12 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
           </div>
 
           {filteredFurniture.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-10 text-center space-y-2">
-              <Sofa className="w-8 h-8 text-stone-300 mx-auto" />
-              <p className="text-sm font-semibold text-stone-800">
+            <div className="rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 bg-white dark:bg-[#1B1917] p-8 sm:p-10 text-center space-y-2">
+              <Sofa className="w-8 h-8 text-stone-300 dark:text-stone-600 mx-auto" />
+              <p className="text-sm font-semibold text-stone-800 dark:text-stone-200">
                 {selectedRoomFilter === 'ALL'
                   ? 'Nessuna spesa di arredamento ancora registrata'
-                  : `Nessun arredo registrato in "${zoneMap.get(selectedRoomFilter)?.name || 'questa stanza'}"`}
-              </p>
-              <p className="text-xs text-stone-500 max-w-md mx-auto">
-                Aggiungi i mobili e gli elettrodomestici previsti o acquistati per vedere il totale
-                arredamento e confrontare le spese stanza per stanza nei grafici qui sopra.
+                  : `Nessun arredo in "${zoneMap.get(selectedRoomFilter)?.name || 'questa stanza'}"`}
               </p>
               <button
                 type="button"
@@ -1064,10 +1059,10 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
                   setShowFinForm(false);
                   setShowFurnForm(true);
                 }}
-                className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-stone-900 px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800 cursor-pointer"
+                className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-stone-900 dark:bg-stone-100 px-4 py-2.5 text-xs font-semibold text-white dark:text-stone-950 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
-                Aggiungi Primo Arredo
+                Aggiungi Arredo
               </button>
             </div>
           ) : (
@@ -1077,44 +1072,49 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
                 return (
                   <div
                     key={item.id}
-                    className="rounded-2xl bg-white border border-stone-200/90 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    className="rounded-2xl bg-white dark:bg-[#1B1917] border border-stone-200/90 dark:border-stone-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span
-                          className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 px-2.5 py-0.5 text-[11px] font-semibold text-stone-800"
-                        >
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-stone-100 dark:bg-stone-800 px-2.5 py-0.5 text-[11px] font-semibold text-stone-800 dark:text-stone-200">
                           <span
                             className="w-2 h-2 rounded-full"
                             style={{ backgroundColor: room?.color || '#57534E' }}
                           />
                           {room?.name || 'Stanza'}
                         </span>
-                        <h4 className="text-sm font-semibold text-stone-900">{item.name}</h4>
+                        <h4 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+                          {item.name}
+                        </h4>
                         <span
                           className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${PURCHASE_BADGE[item.status]}`}
                         >
                           {item.status}
                         </span>
                       </div>
-                      <div className="text-xs text-stone-500 flex flex-wrap gap-x-2">
+                      <div className="text-xs text-stone-500 dark:text-stone-400 flex flex-wrap gap-x-2">
                         {item.vendor && <span>{item.vendor} •</span>}
                         <span>
-                          Fondo: <strong className="text-stone-700">{item.fundingSource}</strong>
+                          Fondo:{' '}
+                          <strong className="text-stone-700 dark:text-stone-300">
+                            {item.fundingSource}
+                          </strong>
                         </span>
                         {item.isInstallment && (
-                          <span className="text-amber-800 font-medium tabular-nums">
+                          <span className="text-amber-800 dark:text-amber-400 font-medium tabular-nums">
                             • {formatCurrency(item.installmentMonthly, currency)}/mese (
                             {item.installmentPaidCount}/{item.installmentCount})
                           </span>
                         )}
                       </div>
-                      {item.notes && <p className="text-xs text-stone-600">{item.notes}</p>}
+                      {item.notes && (
+                        <p className="text-xs text-stone-600 dark:text-stone-400">{item.notes}</p>
+                      )}
                     </div>
 
-                    <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
-                      <div className="text-right tabular-nums">
-                        <div className="text-sm font-bold text-stone-900">
+                    <div className="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-stone-100 dark:border-stone-800 shrink-0">
+                      <div className="sm:text-right tabular-nums">
+                        <div className="text-sm font-bold text-stone-900 dark:text-stone-100">
                           {item.actualCost > 0
                             ? formatCurrency(item.actualCost, currency)
                             : formatCurrency(item.estimatedCost, currency)}
@@ -1129,7 +1129,7 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
                         <button
                           type="button"
                           onClick={() => openEditFurn(item)}
-                          className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-800 cursor-pointer"
+                          className="rounded-lg p-2 text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
                         >
                           <Edit3 className="w-4 h-4" />
                         </button>
@@ -1140,7 +1140,7 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
                               void deleteFurniture(item.id);
                             }
                           }}
-                          className="rounded-lg p-1.5 text-stone-400 hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                          className="rounded-lg p-2 text-stone-400 hover:bg-red-50 dark:hover:bg-red-950/50 hover:text-red-700 dark:hover:text-red-400 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -1154,7 +1154,7 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
         </div>
       )}
 
-      {/* SCHEDA 2: COSTI ACQUISTO E ROGITO */}
+      {/* SCHEDA 2: ACQUISTO E ROGITO */}
       {subTab === 'acquisition' && (
         <div className="space-y-3">
           {acquisitionEntries.map((entry) => {
@@ -1162,52 +1162,60 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
             return (
               <div
                 key={entry.id}
-                className="rounded-2xl bg-white border border-stone-200/90 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="rounded-2xl bg-white dark:bg-[#1B1917] border border-stone-200/90 dark:border-stone-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div className="flex items-start gap-3">
                   <div
                     className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                       isMortgage
-                        ? 'bg-stone-900 text-amber-300'
-                        : 'bg-amber-50 text-amber-800 border border-amber-200'
+                        ? 'bg-stone-900 dark:bg-stone-800 text-amber-300'
+                        : 'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30'
                     }`}
                   >
                     {isMortgage ? <Landmark className="w-4 h-4" /> : <Receipt className="w-4 h-4" />}
                   </div>
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-sm font-semibold text-stone-900">{entry.title}</h3>
-                      <span className="rounded-full bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+                        {entry.title}
+                      </h3>
+                      <span className="rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 px-2 py-0.5 text-[10px] font-semibold text-amber-900 dark:text-amber-300">
                         {entry.category}
                       </span>
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                           isMortgage
-                            ? 'bg-stone-900 text-white'
-                            : 'bg-orange-100 text-orange-900'
+                            ? 'bg-stone-900 dark:bg-stone-700 text-white'
+                            : 'bg-orange-100 dark:bg-orange-500/20 text-orange-900 dark:text-orange-300'
                         }`}
                       >
-                        {isMortgage ? 'Coperto da Mutuo' : 'Esborso Diretto'}
+                        {isMortgage ? 'Mutuo' : 'Esborso Diretto'}
                       </span>
                     </div>
-                    <div className="text-xs text-stone-500 mt-0.5">
+                    <div className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
                       {entry.date} · Fonte:{' '}
-                      <strong className="text-stone-700">{entry.fundingSource}</strong> ·{' '}
-                      {entry.status}
+                      <strong className="text-stone-700 dark:text-stone-300">
+                        {entry.fundingSource}
+                      </strong>{' '}
+                      · {entry.status}
                     </div>
-                    {entry.notes && <p className="text-xs text-stone-600 mt-1">{entry.notes}</p>}
+                    {entry.notes && (
+                      <p className="text-xs text-stone-600 dark:text-stone-400 mt-1">
+                        {entry.notes}
+                      </p>
+                    )}
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-                  <div className="text-base font-bold text-stone-900 tabular-nums">
+                <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-stone-100 dark:border-stone-800 shrink-0">
+                  <div className="text-base font-bold text-stone-900 dark:text-stone-100 tabular-nums">
                     {formatCurrency(entry.amount, currency)}
                   </div>
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
                       onClick={() => openEditFin(entry)}
-                      className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-800 cursor-pointer"
+                      className="rounded-lg p-2 text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
                     >
                       <Edit3 className="w-4 h-4" />
                     </button>
@@ -1218,7 +1226,7 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
                           void deleteFinancial(entry.id);
                         }
                       }}
-                      className="rounded-lg p-1.5 text-stone-400 hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                      className="rounded-lg p-2 text-stone-400 hover:bg-red-50 dark:hover:bg-red-950/50 hover:text-red-700 dark:hover:text-red-400 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -1230,76 +1238,120 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
         </div>
       )}
 
-      {/* SCHEDA 3: REGISTRO UNIFICATO COMPLETO */}
+      {/* SCHEDA 3: REGISTRO COMPLETO (Card su mobile, Tabella su desktop) */}
       {subTab === 'ledger' && (
-        <div className="rounded-2xl bg-white border border-stone-200/90 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-stone-200 bg-stone-50/80 text-[11px] uppercase tracking-wider text-stone-500">
-                  <th className="py-3 px-4 font-semibold">Voce / Spesa</th>
-                  <th className="py-3 px-4 font-semibold">Origine e Stanza</th>
-                  <th className="py-3 px-4 font-semibold">Fonte</th>
-                  <th className="py-3 px-4 font-semibold">Stato</th>
-                  <th className="py-3 px-4 font-semibold text-right">Importo</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-stone-100">
-                {filteredLedger.map((row) => (
-                  <tr key={`${row.sourceModule}-${row.id}`} className="hover:bg-stone-50/70">
-                    <td className="py-3 px-4">
-                      <div className="font-semibold text-stone-900">{row.title}</div>
-                      <div className="text-[11px] text-stone-500">
-                        {row.category} {row.date ? `· ${row.date}` : ''}
-                      </div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <span className="inline-block rounded-md bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-stone-700">
-                        {row.sourceModule}
-                      </span>
-                      <div className="text-[11px] text-stone-500 mt-0.5">{row.zoneName}</div>
-                    </td>
-                    <td className="py-3 px-4 font-medium text-stone-700">{row.fundingSource}</td>
-                    <td className="py-3 px-4">
-                      <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-[10px] font-semibold text-stone-700">
-                        {row.status}
-                      </span>
-                      {row.isInstallment && (
-                        <div className="text-[10px] text-amber-800 font-medium mt-0.5 tabular-nums">
-                          {formatCurrency(row.installmentMonthly, currency)}/mese (
-                          {row.installmentPaidCount}/{row.installmentCount})
-                        </div>
-                      )}
-                    </td>
-                    <td className="py-3 px-4 text-right tabular-nums">
-                      <div className="font-semibold text-stone-900">
-                        {formatCurrency(row.effectiveAmount, currency)}
-                      </div>
-                      {row.actualAmount === 0 && row.estimatedAmount > 0 && (
-                        <div className="text-[10px] text-stone-400">stimato</div>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        <>
+          {/* Vista Mobile a Card */}
+          <div className="sm:hidden space-y-2.5">
+            {filteredLedger.map((row) => (
+              <div
+                key={`m-${row.sourceModule}-${row.id}`}
+                className="rounded-2xl bg-white dark:bg-[#1B1917] border border-stone-200/90 dark:border-stone-800 p-3.5 space-y-1.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-stone-900 dark:text-stone-100">
+                      {row.title}
+                    </div>
+                    <div className="text-[11px] text-stone-500 dark:text-stone-400">
+                      {row.sourceModule} · {row.zoneName}
+                    </div>
+                  </div>
+                  <div className="text-right tabular-nums shrink-0">
+                    <div className="text-sm font-bold text-stone-900 dark:text-stone-100">
+                      {formatCurrency(row.effectiveAmount, currency)}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-stone-500 dark:text-stone-400 pt-1.5 border-t border-stone-100 dark:border-stone-800">
+                  <span>{row.fundingSource}</span>
+                  <span>
+                    {row.status} {row.date ? `· ${row.date}` : ''}
+                  </span>
+                </div>
+              </div>
+            ))}
           </div>
-        </div>
+
+          {/* Vista Desktop a Tabella */}
+          <div className="hidden sm:block rounded-2xl bg-white dark:bg-[#1B1917] border border-stone-200/90 dark:border-stone-800 overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-stone-200 dark:border-stone-800 bg-stone-50/80 dark:bg-stone-900/60 text-[11px] uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                    <th className="py-3 px-4 font-semibold">Voce / Spesa</th>
+                    <th className="py-3 px-4 font-semibold">Origine e Stanza</th>
+                    <th className="py-3 px-4 font-semibold">Fonte</th>
+                    <th className="py-3 px-4 font-semibold">Stato</th>
+                    <th className="py-3 px-4 font-semibold text-right">Importo</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
+                  {filteredLedger.map((row) => (
+                    <tr
+                      key={`${row.sourceModule}-${row.id}`}
+                      className="hover:bg-stone-50/70 dark:hover:bg-stone-800/40"
+                    >
+                      <td className="py-3 px-4">
+                        <div className="font-semibold text-stone-900 dark:text-stone-100">
+                          {row.title}
+                        </div>
+                        <div className="text-[11px] text-stone-500 dark:text-stone-400">
+                          {row.category} {row.date ? `· ${row.date}` : ''}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className="inline-block rounded-md bg-stone-100 dark:bg-stone-800 px-2 py-0.5 text-[10px] font-semibold text-stone-700 dark:text-stone-300">
+                          {row.sourceModule}
+                        </span>
+                        <div className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
+                          {row.zoneName}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 font-medium text-stone-700 dark:text-stone-300">
+                        {row.fundingSource}
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className="rounded-full bg-stone-100 dark:bg-stone-800 px-2.5 py-0.5 text-[10px] font-semibold text-stone-700 dark:text-stone-300">
+                          {row.status}
+                        </span>
+                        {row.isInstallment && (
+                          <div className="text-[10px] text-amber-800 dark:text-amber-400 font-medium mt-0.5 tabular-nums">
+                            {formatCurrency(row.installmentMonthly, currency)}/mese (
+                            {row.installmentPaidCount}/{row.installmentCount})
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-right tabular-nums">
+                        <div className="font-semibold text-stone-900 dark:text-stone-100">
+                          {formatCurrency(row.effectiveAmount, currency)}
+                        </div>
+                        {row.actualAmount === 0 && row.estimatedAmount > 0 && (
+                          <div className="text-[10px] text-stone-400">stimato</div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
       )}
 
-      {/* SCHEDA 4: MONITORAGGIO RATEIZZAZIONI */}
+      {/* SCHEDA 4: RATEIZZAZIONI */}
       {subTab === 'installments' && (
         <div className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div className="rounded-2xl bg-white border border-stone-200/90 p-4">
-              <div className="text-xs text-stone-500">Impegno Rate Mensili Attive</div>
-              <div className="text-xl font-bold text-amber-800 tabular-nums mt-1">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-white dark:bg-[#1B1917] border border-stone-200/90 dark:border-stone-800 p-4">
+              <div className="text-xs text-stone-500 dark:text-stone-400">Rate Mensili Attive</div>
+              <div className="text-xl font-bold text-amber-800 dark:text-amber-400 tabular-nums mt-1">
                 {formatCurrency(pillars.monthlyInstallments, currency)}/mese
               </div>
             </div>
-            <div className="rounded-2xl bg-white border border-stone-200/90 p-4">
-              <div className="text-xs text-stone-500">Residuo Totale Rate da Pagare</div>
-              <div className="text-xl font-bold text-stone-900 tabular-nums mt-1">
+            <div className="rounded-2xl bg-white dark:bg-[#1B1917] border border-stone-200/90 dark:border-stone-800 p-4">
+              <div className="text-xs text-stone-500 dark:text-stone-400">Residuo Totale Rate</div>
+              <div className="text-xl font-bold text-stone-900 dark:text-stone-100 tabular-nums mt-1">
                 {formatCurrency(pillars.remainingInstallmentDebt, currency)}
               </div>
             </div>
@@ -1307,12 +1359,10 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {pillars.installmentRows.length === 0 ? (
-              <div className="md:col-span-2 rounded-2xl border border-dashed border-stone-300 bg-white p-10 text-center">
-                <CreditCard className="w-8 h-8 text-stone-300 mx-auto mb-2" />
-                <p className="text-sm font-semibold text-stone-700">Nessun piano a rate attivo</p>
-                <p className="text-xs text-stone-500 mt-1">
-                  Contrassegna un arredo o una spesa come pagata a rate per monitorare qui le
-                  scadenze mensili.
+              <div className="md:col-span-2 rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 bg-white dark:bg-[#1B1917] p-10 text-center">
+                <CreditCard className="w-8 h-8 text-stone-300 dark:text-stone-600 mx-auto mb-2" />
+                <p className="text-sm font-semibold text-stone-700 dark:text-stone-300">
+                  Nessun piano a rate attivo
                 </p>
               </div>
             ) : (
@@ -1324,20 +1374,22 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
                 return (
                   <div
                     key={row.id}
-                    className="rounded-2xl bg-white border border-stone-200/90 p-5 space-y-3"
+                    className="rounded-2xl bg-white dark:bg-[#1B1917] border border-stone-200/90 dark:border-stone-800 p-5 space-y-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-800">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-400">
                           {row.zoneName} · {row.fundingSource}
                         </span>
-                        <h3 className="text-sm font-semibold text-stone-900 mt-0.5">{row.title}</h3>
+                        <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100 mt-0.5">
+                          {row.title}
+                        </h3>
                       </div>
                       <div className="text-right tabular-nums shrink-0">
-                        <div className="text-base font-bold text-stone-900">
+                        <div className="text-base font-bold text-stone-900 dark:text-stone-100">
                           {formatCurrency(row.installmentMonthly, currency)}/mese
                         </div>
-                        <div className="text-[11px] text-stone-500">
+                        <div className="text-[11px] text-stone-500 dark:text-stone-400">
                           Totale {formatCurrency(row.effectiveAmount, currency)}
                         </div>
                       </div>
@@ -1345,24 +1397,19 @@ export const FinancialsModule: React.FC<FinancialsModuleProps> = ({ onExportFina
 
                     <div className="space-y-1">
                       <div className="flex items-center justify-between text-xs tabular-nums">
-                        <span className="text-stone-600">
+                        <span className="text-stone-600 dark:text-stone-400">
                           Pagate {row.installmentPaidCount} di {row.installmentCount} rate
                         </span>
-                        <span className="font-semibold text-stone-900">
+                        <span className="font-semibold text-stone-900 dark:text-stone-100">
                           Residuo {formatCurrency(row.installmentRemainingAmount, currency)}
                         </span>
                       </div>
-                      <div className="h-2 rounded-full bg-stone-100 overflow-hidden">
+                      <div className="h-2 rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden">
                         <div
                           className="h-full rounded-full bg-amber-600 transition-all"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
-                    </div>
-
-                    <div className="flex items-center justify-between text-[11px] text-stone-500 pt-1">
-                      <span>Inizio: {row.installmentStartDate || '—'}</span>
-                      <span>Fine: {row.installmentEndDate || '—'}</span>
                     </div>
                   </div>
                 );

@@ -15,14 +15,14 @@ interface ZoneFormModalProps {
 }
 
 const COLOR_SWATCHES = [
-  '#C2410C', // Terracotta
-  '#15803D', // Verde Salvia
-  '#0369A1', // Blu Architettonico
-  '#7C3AED', // Prugna
-  '#B45309', // Ambra Calda
-  '#0F766E', // Petrolio
-  '#92400E', // Rovere
-  '#BE123C', // Rosso Mattone
+  '#C2410C',
+  '#15803D',
+  '#0369A1',
+  '#7C3AED',
+  '#B45309',
+  '#0F766E',
+  '#92400E',
+  '#BE123C',
 ];
 
 const ENERGY_PRESETS = [
@@ -91,23 +91,27 @@ export const ZoneFormModal: React.FC<ZoneFormModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-stone-950/60 sm:p-4 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-2xl bg-white border border-stone-200 shadow-2xl overflow-hidden"
+        className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-stone-800 shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-stone-200 bg-stone-50/70">
+        <div className="sm:hidden flex justify-center pt-2.5 pb-1">
+          <div className="w-10 h-1 rounded-full bg-stone-300 dark:bg-stone-700" />
+        </div>
+
+        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-stone-900/50">
           <div>
-            <h3 className="text-base font-semibold text-stone-900">
+            <h3 className="text-base font-semibold text-stone-900 dark:text-stone-100">
               {isEditing
                 ? 'Modifica Stanza / Zona'
                 : shapeType === 'polygon'
                 ? 'Nuova Zona Poligonale'
                 : 'Nuovo Pin sulla Planimetria'}
             </h3>
-            <p className="text-xs text-stone-500 mt-0.5">
+            <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
               {shapeType === 'polygon'
                 ? `${coordinates.length} vertici mappati sulla planimetria`
                 : `Pin posizionato a X ${coordinates[0]?.x.toFixed(1)}%, Y ${coordinates[0]?.y.toFixed(1)}%`}
@@ -116,15 +120,15 @@ export const ZoneFormModal: React.FC<ZoneFormModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-200/70 cursor-pointer"
+            className="rounded-lg p-2 text-stone-500 dark:text-stone-400 hover:bg-stone-200/70 dark:hover:bg-stone-800 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4 overflow-y-auto pb-safe">
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">
+            <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">
               Nome Stanza o Componente *
             </label>
             <input
@@ -134,13 +138,15 @@ export const ZoneFormModal: React.FC<ZoneFormModalProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="es. Soggiorno, Cucina, Parquet Rovere, Caldaia"
-              className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm text-stone-900 focus:border-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-700/15"
+              className="w-full rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 px-3.5 py-2.5 sm:py-2 text-base sm:text-sm text-stone-900 dark:text-stone-100 focus:border-amber-700 dark:focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-700/15"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1">Categoria</label>
+              <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">
+                Categoria
+              </label>
               <select
                 value={category}
                 onChange={(e) => {
@@ -148,7 +154,7 @@ export const ZoneFormModal: React.FC<ZoneFormModalProps> = ({
                   setCategory(nextCat);
                   if (nextCat === 'Strutturale') setEnergyFactor('0');
                 }}
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-amber-700 focus:outline-none"
+                className="w-full rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-stone-900 dark:text-stone-100 focus:border-amber-700 focus:outline-none"
               >
                 <option value="Stanza">Stanza</option>
                 <option value="Strutturale">Componente Strutturale</option>
@@ -158,7 +164,7 @@ export const ZoneFormModal: React.FC<ZoneFormModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1">
+              <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">
                 Superficie (m²)
               </label>
               <input
@@ -167,15 +173,15 @@ export const ZoneFormModal: React.FC<ZoneFormModalProps> = ({
                 step="0.5"
                 value={areaM2}
                 onChange={(e) => setAreaM2(e.target.value)}
-                className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm tabular-nums text-stone-900 focus:border-amber-700 focus:outline-none"
+                className="w-full rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-2.5 sm:py-2 text-base sm:text-sm tabular-nums text-stone-900 dark:text-stone-100 focus:border-amber-700 focus:outline-none"
               />
             </div>
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-semibold text-stone-700">
-                Fattore Moltiplicatore Energetico (stima m²)
+              <label className="text-xs font-semibold text-stone-700 dark:text-stone-300">
+                Fattore Energetico (stima m²)
               </label>
               <span className="text-[11px] text-stone-400">0 = escluso</span>
             </div>
@@ -187,14 +193,14 @@ export const ZoneFormModal: React.FC<ZoneFormModalProps> = ({
                 step="0.05"
                 value={energyFactor}
                 onChange={(e) => setEnergyFactor(e.target.value)}
-                className="rounded-xl border border-stone-300 px-3 py-2 text-sm tabular-nums text-stone-900 focus:border-amber-700 focus:outline-none"
+                className="rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-2.5 sm:py-2 text-base sm:text-sm tabular-nums text-stone-900 dark:text-stone-100 focus:border-amber-700 focus:outline-none"
               />
               <select
                 value=""
                 onChange={(e) => {
                   if (e.target.value !== '') setEnergyFactor(e.target.value);
                 }}
-                className="rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs text-stone-700 focus:border-amber-700 focus:outline-none"
+                className="rounded-xl border border-stone-300 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 px-3 py-2.5 sm:py-2 text-sm sm:text-xs text-stone-700 dark:text-stone-300 focus:border-amber-700 focus:outline-none"
               >
                 <option value="">Scegli preset...</option>
                 {ENERGY_PRESETS.map((p) => (
@@ -207,18 +213,18 @@ export const ZoneFormModal: React.FC<ZoneFormModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1.5">
+            <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">
               Colore Zona
             </label>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2.5">
               {COLOR_SWATCHES.map((swatch) => (
                 <button
                   key={swatch}
                   type="button"
                   onClick={() => setColor(swatch)}
-                  className={`w-7 h-7 rounded-full transition cursor-pointer ${
+                  className={`w-8 h-8 sm:w-7 sm:h-7 rounded-full transition cursor-pointer ${
                     color === swatch
-                      ? 'ring-2 ring-offset-2 ring-stone-900 scale-110'
+                      ? 'ring-2 ring-offset-2 ring-stone-900 dark:ring-stone-100 dark:ring-offset-[#1B1917] scale-110'
                       : 'opacity-80 hover:opacity-100'
                   }`}
                   style={{ backgroundColor: swatch }}
@@ -229,7 +235,7 @@ export const ZoneFormModal: React.FC<ZoneFormModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">
+            <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">
               Descrizione breve
             </label>
             <textarea
@@ -237,20 +243,20 @@ export const ZoneFormModal: React.FC<ZoneFormModalProps> = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Stile, materiali, finiture o note strutturali..."
-              className="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm text-stone-900 focus:border-amber-700 focus:outline-none"
+              className="w-full rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 px-3.5 py-2 text-base sm:text-sm text-stone-900 dark:text-stone-100 focus:border-amber-700 focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-stone-100">
+          <div className="flex items-center justify-between pt-2 border-t border-stone-100 dark:border-stone-800">
             {isEditing && onDelete ? (
               <button
                 type="button"
                 onClick={handleDelete}
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 transition cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                Elimina Zona
+                Elimina
               </button>
             ) : (
               <div />
@@ -260,14 +266,14 @@ export const ZoneFormModal: React.FC<ZoneFormModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl border border-stone-300 px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer"
+                className="rounded-xl border border-stone-300 dark:border-stone-700 px-4 py-2.5 sm:py-2 text-xs font-semibold text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 cursor-pointer"
               >
                 Annulla
               </button>
               <button
                 type="submit"
                 disabled={saving || !name.trim()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800 disabled:opacity-50 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 dark:bg-stone-100 px-4 py-2.5 sm:py-2 text-xs font-semibold text-white dark:text-stone-950 hover:bg-stone-800 dark:hover:bg-white disabled:opacity-50 transition cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" />
                 {saving ? 'Salvataggio...' : 'Salva Zona'}

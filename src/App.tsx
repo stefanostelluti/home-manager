@@ -8,6 +8,7 @@ import { FloorPlanHub } from './components/floorplan/FloorPlanHub';
 import { MortgageModule } from './components/mortgage/MortgageModule';
 import { SettingsModule } from './components/settings/SettingsModule';
 import { HomeDataProvider, useHomeData } from './context/HomeDataContext';
+import { ThemeProvider } from './context/ThemeContext';
 import type { ActiveTab } from './types/models';
 import { buildUnifiedLedger, computeMortgageSchedule, computeZoneEnergy } from './utils/calculations';
 import {
@@ -206,9 +207,11 @@ const HomeManagerApp: React.FC = () => {
 };
 
 export const App: React.FC = () => (
-  <HomeDataProvider>
-    <HomeManagerApp />
-  </HomeDataProvider>
+  <ThemeProvider>
+    <HomeDataProvider>
+      <HomeManagerApp />
+    </HomeDataProvider>
+  </ThemeProvider>
 );
 
 export default App;
